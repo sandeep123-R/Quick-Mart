@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fresh Vegetables - QuickMart</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header {
+      padding: 20px 0;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .back-btn {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: 800;
+      color: white;
+      margin: 40px 0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 30px;
+      margin: 60px 0;
+    }
+
+    .product-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      cursor: default;
+    }
+
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      border-radius: 15px;
+    }
+
+    .product-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+
+    .product-unit {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .add-to-cart {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .add-to-cart:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .floating-elements {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .floating-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-title {
+        font-size: 2rem;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+    }
+    .chatbot-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.chatbot-icon {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    padding: 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    border: none;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    
+}
+
+.chatbot-icon:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+}
+
+.chatbot-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.chatbot-fullscreen.active {
+    display: flex;
+}
+
+.chatbot-fullscreen iframe {
+    width: 90vw;
+    height: 90vh;
+    max-width: 1200px;
+    max-height: 800px;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    background: white;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .chatbot-fullscreen iframe {
+        width: 95vw;
+        height: 95vh;
+        border-radius: 10px;
+    }
+
+    .chatbot-container {
+        bottom: 15px;
+        right: 15px;
+    }
+
+    .chatbot-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+    }
+}
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: #667eea;
+    transform: translateY(-2px);
+}
+
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/index" class="nav-btn back-btn"></i> Home</a>
+        <div class="logo">🥬 QuickMart</div>
+        <a href="/cart" class="nav-btn back-btn">🛒 Cart</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="floating-elements">
+    <div class="floating-circle" style="width: 100px; height: 100px; top: 20%; left: 10%;"></div>
+    <div class="floating-circle" style="width: 60px; height: 60px; top: 60%; right: 20%; animation-delay: 2s;"></div>
+    <div class="floating-circle" style="width: 80px; height: 80px; bottom: 30%; left: 20%; animation-delay: 4s;"></div>
+  </div>
+  <div class="chatbot-container">
+    <button class="chatbot-icon" onclick="toggleChatbot()" title="Chat with us">
+        💬
+    </button>
+     <div class="chatbot-fullscreen" id="chatbotFullscreen" onclick="closeChatbotOnOverlay(event)">
+        <iframe src="/chatbot" id="chatbotFrame"></iframe>
+    </div>
+</div>
+
+  <main>
+    <div class="container">
+      <h1 class="page-title">Fresh Vegetables</h1>
+
+      <div class="products-grid">
+        <!-- Product Cards -->
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/tomato-isolated_2829-17582.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Tomatoes" class="product-image">
+          <h3>Tomatoes</h3>
+          <div class="product-price">₹45</div>
+          <div class="product-unit">per kg</div>
+          <button class="add-to-cart" onclick="addToCart(11, 'Tomatoes', 45, 'kg')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/delicious-potatoes-white-background_1203-1899.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Potatoes" class="product-image">
+          <h3>Potatoes</h3>
+          <div class="product-price">₹30</div>
+          <div class="product-unit">per kg</div>
+          <button class="add-to-cart" onclick="addToCart(12, 'Potatoes', 30, 'kg')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/close-up-view-whole-red-onions-white-background_141793-5440.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Onions" class="product-image">
+          <h3>Onions</h3>
+          <div class="product-price">₹35</div>
+          <div class="product-unit">per kg</div>
+          <button class="add-to-cart" onclick="addToCart(13, 'Onions', 35, 'kg')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/baby-carrots_1339-7954.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Carrots" class="product-image">
+          <h3>Carrots</h3>
+          <div class="product-price">₹40</div>
+          <div class="product-unit">per kg</div>
+          <button class="add-to-cart" onclick="addToCart(14, 'Carrots', 40, 'kg')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/cucumber-isolated_93675-131279.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Cucumber" class="product-image">
+          <h3>Cucumber</h3>
+          <div class="product-price">₹25</div>
+          <div class="product-unit">per piece</div>
+          <button class="add-to-cart" onclick="addToCart(15, 'Cucumber', 25, 'piece')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/bell-pepper_1339-1597.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Capsicum" class="product-image">
+          <h3>Capsicum</h3>
+          <div class="product-price">₹60</div>
+          <div class="product-unit">per kg</div>
+          <button class="add-to-cart" onclick="addToCart(16, 'Capsicum', 60, 'kg')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-psd/fresh-green-spinach-bunch-healthy-vibrant-ready-eat_191095-77915.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Spinach" class="product-image">
+          <h3>Spinach</h3>
+          <div class="product-price">₹20</div>
+          <div class="product-unit">per bunch</div>
+          <button class="add-to-cart" onclick="addToCart(17, 'Spinach', 20, 'bunch')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/fresh-cauliflower_1339-357.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Cauliflower" class="product-image">
+          <h3>Cauliflower</h3>
+          <div class="product-price">₹30</div>
+          <div class="product-unit">per piece</div>
+          <button class="add-to-cart" onclick="addToCart(18, 'Cauliflower', 30, 'piece')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+          <img src="https://img.freepik.com/free-photo/fresh-organic-leaf-vegetarian-spice_1203-5927.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Broccoli" class="product-image">
+          <h3>Coriander</h3>
+          <div class="product-price">₹20</div>
+          <div class="product-unit">per Bunch</div>
+          <button class="add-to-cart" onclick="addToCart(19, 'Coriander', 20, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-photo/organic-background-green-vegetarian-nutrition_1203-5845.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Cabbage" class="product-image">
+            <h3>Cabbage</h3>
+            <div class="product-price">₹25</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(20, 'Cabbage', 25, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-photo/garlic-isolated-white-delicious-seasoning_146671-19242.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Garlic" class="product-image">
+            <h3>Garlic</h3>
+            <div class="product-price">₹80</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(21, 'Garlic', 80, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-psd/detailed-closeup-fresh-ginger-root_191095-77665.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Ginger" class="product-image">
+            <h3>Ginger</h3>
+            <div class="product-price">₹70</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(22, 'Ginger', 70, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-vector/beetroot-set-illustration_53876-111417.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Beetroot" class="product-image">
+            <h3>Beetroot</h3>
+            <div class="product-price">₹40</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(23, 'Beetroot', 40, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-vector/corn-cobs-realistic_1284-14091.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Corn" class="product-image">
+            <h3>Corn</h3>
+            <div class="product-price">₹30</div>
+            <div class="product-unit">per cob</div>
+            <button class="add-to-cart" onclick="addToCart(24, 'Corn', 30, 'cob')">Add to Cart</button>
+        </div>
+
+        <div class="product-card">
+            <img src="https://avimeeherbal.com/cdn/shop/articles/fresh-curry-leaves_480x480_7fb89629-a7b9-4dc6-916d-3d75152a3f2d.png?v=1727683003&width=2048" alt="Zucchini" class="product-image">
+            <h3>Curry Leaves</h3>
+            <div class="product-price">₹10</div>
+            <div class="product-unit">per Bunch</div>
+            <button class="add-to-cart" onclick="addToCart(26, 'Zucchini', 50, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-photo/sweet-potatoes-with-growing-plants_1136-282.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Sweet Potato" class="product-image">
+            <h3>Sweet Potato</h3>
+            <div class="product-price">₹45</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(27, 'Sweet Potato', 45, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/premium-vector/daikon_195186-4833.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Radish" class="product-image">
+            <h3>Radish</h3>
+            <div class="product-price">₹20</div>
+            <div class="product-unit">per bunch</div>
+            <button class="add-to-cart" onclick="addToCart(28, 'Radish', 20, 'bunch')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMTEhUQExIWFhUXGBgXGBUXFhUYGBgWGh4YGRgYGBYYHSggGB0mGxgaITEkJSorLi4uGh8zODMsNygxLysBCgoKDg0OGhAQGi0lHyUtLS0tKy0tLS0tLS0tLS0tLS0tLS0tLS0tLS8tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIAOEA4QMBIgACEQEDEQH/xAAcAAEAAwEAAwEAAAAAAAAAAAAABQYHBAECAwj/xAA9EAACAQIEBAQDBQYGAgMAAAABAgADEQQhMUEFElFhBhMicTJCgQdSkaGxFCNiwdHwU3KCksLhM0MkVKL/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAwIBBP/EAB8RAQEBAQACAwEBAQAAAAAAAAABAhEhMQNBURIiYf/aAAwDAQACEQMRAD8A3GIkPxHj60sRTw5Unntdr5LckDLfPXoDOW8ExEjvEJf9mreW3K/IxUjW4F8u9pkHhPxXiKFTOo1Rb+pHYkHrY7GZ1v8Aly3jbK9UIrOdFBJ+gvMw4tXxOJZvLHPUOaKWsig1KlMXOygUwSRmbtb4pdOLcXR8E9dDl6QRuLsoIP0MrHgviCrXpLn+8SrT5v4kfmBPS/OcvaZ3e2Ryr5wrDtTo0qbvzsiKrPn6mAAJzz1nVESrRERAREQEREBERAREQEREBERAREQEREBERAREQEyrxpxRv2xgMgCFvuSNbf3aarMi+0XB2xHNbK/Me9wNP9Q/OY36Z16aD4fxpxGEVmN3F0f3G591sfrMa4/ghh8SUN7Anltqc/1H9JNeFPE9TDvpzKwsV0BtnrsRsc52faHhkrU0xdI5Nk3VTlzA9Db9Ji81Gb5iM4fjiKb0eewdbX2yIK+1jbuM59OG4l0dsrVaTmuoGjob+Yo78tv9hkHwwHpa9tT6jfcjbSSD1QvJXGbUmHNmPh0Pq6XO/frJTrMbdgcSKtNKi6MAR9Z0SgeC+NeW/wCzMf3T/vKN/lVhzFb6G39ekv8APTnXYrL0iImnSIiAiIgIiICIiAiIgIiICIiAiIgIiICIiAlU8ccJ8xVcajLtn17S1z5YmiHUqd4owniWHqUgthysh/Q3F+otb6HtO7A4vmQpccjW5l6MOx+tjv8AjL5j+BpWU039Lr8LjUHUZbjt+kzjiXDa2Dr3K65i1+R1NwwuNrHMZESNzxOzjjw1LynZTrmb68xuLEH63t+O4nZRX1MjanUaZEZ/r0ntTxlIlXYDlOaXOhNroxFvx3yNht44pfzA/KFHwZc2RF7ixuV9pj6ZevBqrN+4vavSbmpnZgMyltrgcwG+fWa/4T4umIoLyn1KArAnMW69feYZjKpWuCB6yoemcgSV+Ne5+FgPfrLbw3jXlumOpn01LecBoKhvmQNjn+dtp2a/muy8bBE+GBxa1UWohuGF/wDqfeehUiIgIiICIiAiIgIiICIiAiIgIiICIiAiIgIiIEdxKjYioPrI3G0qdVTTqKGU557HqDse8sFVOYESrcQUrcbjSccZdxrAKtSooF+R2V1JsSATZh1Oh+p2ntR4jZQjepTkpIycC3pe7ekg5dRfcWMkfFlK9fzFPKWVWuMjcCxN9thICkVYc2xNmFrclQjJwBoMvwBG0hfFTsefEWH5qIemfhYMrXzXb8iQfoJz8Jx9rt8jZVE2VtwOmlwf6SewSKVai1lJbkKW0c+kksWvY2tl0uPhldxNBsO/OASjZMulxcXB6EHfY2O85qdjn00Pwdx39kqLQqMTQqZ06hBH4r8pBy/rlNQVgRcZg7zB+FVqbqKRseY3RhqRmLg7MM7rrtncGaR4H44SP2SsbVF+E/eXUf1mvi19NZv0uMREuoREQEREBERAREQEREBERAREQEREBERAREQEh+P4PmXnGokxPDrcWgZRxzCcwBtmvMB/qFgP93LM7rYtqBDgcwyV1+8pzNjsQbZ9TNk8VcPNNXdRcWvbuM5lWJwfNWFJtCQvezaHtkQZD5PFT06MNiFKispuMlZtLpkEJ6FT6T7KOsk8VURlLMCBfkqA2blY3COQANRketr5FpVuB4g0ajYeoLK98vyYDuRmO6iWDAqEutW7Dl8tihAvSNvLfNTewsRpYhN5mVlEVaBoMKTZIxurXyQkA37qRa/blIk3gcaWsGby3Qmz3z5r3F7D4d77a7z2r8PBD4djcqOam4s3MhAYED2PMB3YakSDo1Cp5XIy+CrlYDYE/Mu1zpManL1ytk8IeLPOP7PX9NYZZ5B/+/1ltmEUMR5gCEMlRDk1/UW1AOd+wtkMtjlo/grxX54FGsSKgyDH5vfv/fvX4/k+qpnX0uEREu2REQEREBERAREQEREBERAREQEREBERAREQOXiGGFRCCJjfGuHGnVqG2akKp/hz/pNulF+0PhRKNUTUj8xmb/6bn6TG52M6nhm/iDhZehUIHrpVAytqdT6idDoNfecvDOKK6+ofAfLqA/4bZhh7G5H+iWHhrIyOOW7BURxsSnwkk6XUBb9Q2Y3qHFKBwtU1eW6XNKqBndG9VNu9v+AkE0+Hc0g2lTDPym2hUk8p9lYH/cJ88Zg1dPPT4XJL0xmUf5ioPuCRuCDrPjR4iFYVCA68gSoAcmUgcpHuArBs/UoJ1nUj+RVKliabgMHtqDmj2H1UgaXO4mvFEa1VgNudCbWuC1MWIII3UD/bbpJLC4klfOU+ofFna/Q3631+lt5441gLFWXLP0t0bdfcZEdQelpDU6hpsaq3sWAZbZKetvum30sR0ktzlcs43DwX4iGJphHP71Rvqw6+/WWWYXw7GsjLiKT2A+IA3KnPtnf8NprvhzjiYqncZOLcw/5Dt+kv8Xyd8VTOupeIiWbIiICIiAiIgIiICIiAiIgIiICIiAiIgJGeIqBaibbEEjqujfkTJOfLFUudGT7wI/EWnKMM4PV8uqQXKG6VNAcw1jcMCDYVCd9AbZTx4pw9PzK9IE1A6Bybi/MpuScyALc+n4Ce3E0CYspexcMGJv6WdDyr7B2GfaevFcUxqo7lPSgRlpgr6c+e4JOZ5mvfKea+rEfpHUMGP2CligpKozYfEjexsUe/cFT0DAnUzq4ZW5qNTDn1tRU1KL2yam1i4HYqQ46errJr7OGp+fXwFW3l10It942yZTtYAkd2HaV7ivD6vDsWaKm7UrtSNvjon1Zje1zcdCdhNT11366m+Bv51E0nBfK1hmSq6FNLvTvcgZlSLfDIbi+Eei2oNxkdRUTW56m1v1yM+mJQMoxeHuqBl5grHmpVBbK4N7XPpPfbOd74tcRSJqWX1AtYfBUJ/wDIp2Vm1GxPQxeWcp/xC0MQKZ5kIKk758t7+hhuDbI7++lk4Zj3outakLLuASeU7qex/MW30q/EMKUJNs7WI+VhqNPlP5Edp28PxiqVIDchyt/xYkEEjrbMdJ59f5rPpuHA+MpiEBBAa3qX+Y7fpJOYzg+JtTcVaXpFx6R8pG19SDnrrnNR4BxpMTT5hYOPiW+ncdp6fh+ab8X2rnXUrERLtEREBERAREQEREBERAREQEREBERAREQMZ+0XhRWtdRq7c57E8yX6ZEj/AEzmTH0RhG5kIaoLEqBcuuR5ySMrFWtsxvtL348wBa7Lq9PkB7hgwHuSAJlHBK4plqb2u5svMLhaqn0tbbO4+vSeff8Ampa8V9qFU02p4kZGk6c2uQyambDMjL/8jrNN8Z8CXieFXEYc2xFMc9Jha/XkN8va+9xlczOWRVNmDsXBFckZLY/EMySQwHuMspb/ALPeLvSdsI/yZjpyHSx3FiLHoB1ncX6pn8Ztw/H1cPUZmpkLflr0LH6kA6KTp905dL9+GrtTqB09dKoCRf4WW1mRhswzB+naab478FDFD9rw1lxCgm21S2x7kZZ5HeZNgsWKd8NUPlLctSdsvKrDWm51tcb56HKNZ47ZxN4iiPSnOPLe/kVGz5SPio1fa4z7qeoEbWRqVwykWNnW+mex/MHt7iSPDKt1qYeqllJ9VrlqTWt5igaj2yIPcT6VOZmbCVQPNXJCchUGRC30NwQVPcdcs2TU5WXwwuNsOZW1ysQMx3EleE8Rak/m0mswzKk3y/mOsqVWmVa4vYHlYHUdmHtO7A44DNCwK52OZHe+4nmuLm+GfTc/D3G0xVMOuTD4l6H+klZh/DOMVaNQVkb1g5jRWXfIZW2/D3ms+HvEFLFJdDZh8SHUHf3E9nxfL/U5fauddS8REs2REQEREBERAREQEREBERAREQERECM8RYLzaDLuMx/1MQ4zgCSahUBgf3gHe9nA6McjbK/S8/QJEy7xnwdqVU1aYv1XZl6dxqCJjees6nVMpsKqFmDF0sXUW9YtZWJtre17/wA59OF1zdOUhayW8o6K99aR6XJy7kjcThrlqFTzUvytmLjJlOqnuND9D0nViKaOnn0hZT8S/wCG+tstjY2Mh6Saz4T8QLVQHTUFTqrDIgj+9RK99qfgzzQcZRQHL98g1IHw1VG7Lv1H1lZ4VxGqHFROU1tWXMiutvVtlUABPe2hOTan4c42tWmrXyP4g7qe8tm/1OVSXvhh3C8YbGn/AO+kt1tpVobrc6kXJG+2qydaquLRE+cA+U5yJOopNbobhdvocpr7T/BJUjiGEshXNwBku5aw+QnM9Dc6E2oVCsR+/tZQbVqS5NScZq69BfMbC7CYubHLOJ5B+0hlIC4pAbk5eaq63H3hv+P3pAVVKEkDldbgqf0PY/3rLFjqiYgjE4drVRZ2UamwF6tPrY3uO158g6YwFWsmJQX6LUXew3Gt+mZGQIHOSuODC4gEcwy6i/wk7ex2P853YDHNSdatNuVux1/lIOpSekclsy5FTmD2I3BnXRxYY2F9vSdQel9CP1v7iRuOMNv8KeJExafdqL8S/wAxJ6YLw3HtScVKTWcbA7b26iar4V8VJiQEYhavTZvbv2/sX+P5e+L7VzrqyxES7ZERAREQEREBERAREQEREBERASO41w/zUy+Iad+0kYgYr4k4eELKRZH1Nr8jjRgNuh6gntKfhsS+HfNeZWFmGzIe/toZvPifgK1kJA11H85kXFMA1FjRqi9M35Wt6lJ3X+a6Hsc5HeU9RzPR5AK9JvR8rA+pGGYDW+Ftx7XEmeDcaZXNSmF8xj+8p25Vq91tkr65aEnLXllabC1MOOdGWpSbLS6N/C65FWsN/oTPvTAqgvSFiB66WZYdwLepb/hJ94w2jgXH0qrkbgZMp+JT0YSo+OPAV74zBWBseakBkV3W26dtV2ysFqXCuMsrBuZlYaOLk2GXK6/+xPzHewE0Xw74qHpSrZHOmfocdUO/trKTc14qk1L7Y1QxLYdjUQEIrAFSbPRY9CNVPXfLQyw1QK/76jcV0s7BLerUeYltwRc27NlpLr488Jeb/wDOwaKagB8ylYFaqHXLf23111y1KrUR5lEP5YPqT5qDdmBBtfMfXvM6llZs4tXImNQcpVMSozXRXG/L/Dr/AJfbM1jGYRqbnIqw1G4/rLItNcWqVkZUr2LD5PMtfNSMg4tn+PefNuIpVYUcWCrL6RXtZl/hqDUjvn1Iz5h32IOhix81rjW17+47iSWFxTKQyk31v+c5uLcCqUm5smGTK65hhswI/v31kdSxrU/S2a9bZjraS1hmzjaPB3jNawFGswD/ACucubs3Q/r763SfneliBqrexH6GaD4N8actsPiG9OQWofl6Bu36e2lPj+X603nf1WjxPAN8xPM9ChERAREQEREBERAREQEREBERASE4/wCH6ddCCovJuIGH8V8P1cKzFRzIcmUi4K3vYj+YzG0rtXBczc1AlXGfl3POCN6bfMLba++s/Q2P4etUWImceJfBhBLpke0nrHWLlRExqYgKlVuSsCLPorno4y9RO/f3E98Nimpvy1KZK5gqfTY/eHQ2sbjoNRPbiGCU+msOSoD/AOUAkH/Oo1P8Qz95w1mKgJXDMmRR1ILKB/hscmXP4f0MhrNjFjQuBeKqlGzM/nUSQC4ydBtzj+e+xOk7PFHhSniycbgior29dPLkrqfyufwPUEXmYqalEiojXp6B1+Eg7OPlN8rN+csPAfEDIwegSrj4sOD6XG5p30bfl7ZXGU1N88X07NfqruGosxQOAp/fYdiQ6EG9xkDYZZ6jQ5HOcp8Rw2KFiWWpoHA9YAys6fONsvUNBfWXbH1sFxBQ9YmlVWyjEoOUq2yvuvs2WoVjrKN4o8MVsM98RT8ymfhxVABW7Fl0uOmX+qa59x3n4+lCtWwY9SCrh3Pym4vuyHZuqG2mxAI7cXwWliE82gQQdBnb27HPf6gSGwvFqmHXy6lqtB9KpU8jDL47G6MNCfivJChSagDi8KS1PWrRJvboQbeoW0YZi+4vEv1RXSXoMVI0OYN7fUdZIYfFqwuuVttx27y14vh9LHURVQ+ojW2+6uNrH/q41oeNwVTDvYggjf8AvUGZ1hm5aR4Q8bNQtSrXaloN2T26jt+HSanhcQtRBURgysLgjQifmzA48vkbA9OvtLp4Q8VthW5PipE5pfQ/eUnQ/kZ3G7nxfTudc8VskTl4dxCnXQVaTBlP4g9CNjOqehUiIgIiICIiAiIgIiICIiAiIgJ86tIMLET6RAqPiHwolUEgZ9ZnXE+BVKF1ZeakTmDoP4gflM3OcWN4alQEETlnXLH59PDmpAvRqc+XqQj1cu90uQ69xcCcdGhznnpizDM0xfOwtemSbn/LqNrzUeP+Bc+ekeU6i2x6jpKTxfhxR716bU3/AMWmAVY/eZMs+4I9jJawxcvhgeJ89iz8tUDlNS2vVay29a7G4v1vLXwjjbUyKJUAPrh2PPRrKf8A67nJCdlJIJy1lOxJvY4gE5WTEU879A+nN7GzCeq4k0gErDzKDXIdRkTbVSc0cdMtM7iT8xn0uPGPDFKrSbE8Oupv+8oi9wRqDSORI+6Rc7HY0bBcQOHcsoIX/wBlIXPJnlUprvSY5MNVud7Sz4Xi9Sg1PEc3MSLLiLnlqJtTrjYj72osL3AysmIweE4gnmMnlVRrUXJ0e2XOBr77jQyk5pr2qvCcSuHYYmk98M7DzUvzcgbIVFI1UHLrsRpLhxrgSVl5XHdWHfcHcShNg3wVZ6NdByuCLqPTUBFudLC17ZMAM7AizLyzRPs+xPm0nwbm7UAppt96g1+T6qQy+wWdz+V2fjKOP+Gq2HN7XS/xDQ9j932P5zgwfEip5WFh7DL6zfcbw3UEAg5EEXBHQg6iUnj32epVBbDWV9fKY2U/5G+U9jl3EXDlyjPCniN8O/PTN0b4lN+Vh/Ijrt7a7JwjidPEUxVpm4ORG6ncHvPzVi8FWwzlGVkYHNWBBH/XfQyx+FPF1Sg/Ohz0dD8LgbEbHow09ryc3cXz6cmuN/iRvAuN0sVTFSk3+ZD8SnoR/PQySnoll8xUiInQiIgIiICIiAiIgIiICIiAiIgeCLzgx3CKdQEMoPuJIRAznjX2fAXfDnkY6jIqw6FTkRKFxLhFShzK9MANk1MkhHOxpv8AI3Y/S97T9BzkxvDqdVSroCDqCAZm5lcsfnfCo9EHySzrb14eoM7b5aNbqLEZSU4PxS2eHcqSB+7NvMUbohb01F/hax6TQ+M/ZzSfOixpkaWzt2F9B7Sk8e8IYqmDzUvNA0qJk49/vfW/vJX47PTFzXTj8emLoGjUHKw0YX5VfTf1UidLN2sTYGe/2bY10xtKkVJa1Si9hovKHDEbeqmo6AG0rlLEVABzMajiw5eXkrrt6W+fbI3v0krwLxFWw7l6HK5yDo62PKOqj1Jb+C6/w7zn9efJ39bjUpg5GRuJwNjcSE8P+PaVdlpVKbUnY8oN1dC2wuputza1wNRnLeRLyy+m+9QXEOEUMYgp4imGI+F9HX2YZ/TQzO+P/ZPVUl8M4qAZgH0OProfxHtNaqYfcT6U32M5cy+yyV+fsFVxuArBmp1KbA5EqRcbi2jrN54RiXqUUqVE5GYXKj8j2uLG2151OgIsQCOhF57TGPj/AJviuTPCIiVaIiICIiAiIgIiICIiAiIgIiICIiAiIgJ4ZQdZ5iBFcS8PYauLVKKnvYX/ABlax32a0HIK1HFtAx5rezH1D6GXqJyyVzikcD+z+nSqrVqO78jBlXmuvMMwSGucjY66iXeIiZk9EnCeLTzE66REQEREBERAREQEREBERAREQEREBERAREQEREBERAREQEREBERAREQERED/2Q==" alt="Leeks" class="product-image">
+            <h3>Snake guard</h3>
+            <div class="product-price">₹60</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(29, 'Leeks', 60, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://cdn.pixabay.com/photo/2016/11/23/00/22/asparagus-1851550_640.jpg" alt="Asparagus" class="product-image">
+            <h3>Asparagus</h3>
+            <div class="product-price">₹100</div>
+            <div class="product-unit">per kg</div>
+            <button class="add-to-cart" onclick="addToCart(30, 'Asparagus', 100, 'kg')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8QkYrGgQ2mI2KTKd8BcGcVjpFWgCvLZJnZQ&s" alt="Artichoke" class="product-image">
+            <h3>Bottel Guard</h3>
+            <div class="product-price">₹12</div>
+            <div class="product-unit">per piece</div>
+            <button class="add-to-cart" onclick="addToCart(199, 'Bottle Guard', 12, 'piece')">Add to Cart</button>
+        </div>
+        <div class="product-card">
+            <img src="data:image/jpeg;base64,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" alt="Celery" class="product-image">
+            <h3>Drum Stick</h3>
+            <div class="product-price">₹10</div>
+            <div class="product-unit">per piece</div>
+            <button class="add-to-cart" onclick="addToCart(200, 'Drum Stick', 10, 'kg')">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function addToCart(id, name, price, unit) {
+      const existingItem = cart.find(item => item.id === id);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ id, name, price, unit, quantity: 1 });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+
+      const notification = document.createElement('div');
+      notification.textContent = `${name} added to cart!`;
+      notification.style.position = 'fixed';
+      notification.style.bottom = '20px';
+      notification.style.right = '20px';
+      notification.style.backgroundColor = '#10b981';
+      notification.style.color = 'white';
+      notification.style.padding = '15px 25px';
+      notification.style.borderRadius = '10px';
+      notification.style.zIndex = '1000';
+      notification.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+      document.body.appendChild(notification);
+
+      setTimeout(() => notification.remove(), 2000);
+    }
+    let isChatbotOpen = false;
+        let chatbotFrame = null;
+
+        function toggleChatbot() {
+            const chatbotFullscreen = document.getElementById('chatbotFullscreen');
+
+            if (!isChatbotOpen) {
+                chatbotFullscreen.classList.add('active');
+                isChatbotOpen = true;
+
+                // Add back button if not present
+                if (!document.getElementById('chatbotBackBtn')) {
+                    const backBtn = document.createElement('button');
+                    backBtn.id = 'chatbotBackBtn';
+                    backBtn.textContent = '← Back';
+                    backBtn.onclick = closeChatbot;
+
+                    Object.assign(backBtn.style, {
+                        position: 'absolute',
+                        top: '20px',
+                        left: '20px',
+                        zIndex: '1001',
+                        backgroundColor: '#b85c38',
+                        color: 'white',
+                        border: 'none',
+                        padding: '10px 18px',
+                        fontSize: '16px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    });
+
+                    chatbotFullscreen.appendChild(backBtn);
+                }
+
+            } else {
+                closeChatbot();
+            }
+        }
+
+        function closeChatbot() {
+            const chatbotFullscreen = document.getElementById('chatbotFullscreen');
+            chatbotFullscreen.classList.remove('active');
+            isChatbotOpen = false;
+
+            const backBtn = document.getElementById('chatbotBackBtn');
+            if (backBtn) {
+                backBtn.remove();
+            }
+        }
+
+        function closeChatbotOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                closeChatbot();
+            }
+        }
+  </script>
+</body>
+</html>

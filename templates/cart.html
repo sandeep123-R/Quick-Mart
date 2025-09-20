@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - QuickMart</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4c51bf;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: bold;
+        }
+
+        .item-unit {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            background-color: #667eea;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .remove-btn {
+            background-color: #e53e3e;
+        }
+
+        .total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        a.back-home {
+            display: inline-block;
+            margin-top: 20px;
+            color: #fff;
+            background: #4c51bf;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        a.back-home:hover {
+            background: #5a67d8;
+        }
+        #back-home {
+            display: inline-block;
+            margin-top: 20px;
+            color: #fff;
+            background: #4c51bf;
+            margin-left: 550px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Your Cart</h1>
+        <div id="cart-items"></div>
+        <div class="total" id="cart-total"></div>
+
+        <a href="/index" class="back-home">← Continue Shopping</a>
+        <a href="/index"    id="back-home">Place order</a> 
+    </div>
+   
+    <script>
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const cartItemsDiv = document.getElementById('cart-items');
+        const cartTotalDiv = document.getElementById('cart-total');
+
+        function renderCart() {
+            cartItemsDiv.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p>Your cart is empty.</p>';
+                cartTotalDiv.textContent = '';
+                return;
+            }
+
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+
+                itemDiv.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-unit">₹${item.price} per ${item.unit}</div>
+                        <div>Qty: ${item.quantity}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button onclick="increaseQty('${item.name}')">+</button>
+<button onclick="decreaseQty('${item.name}')">-</button>
+<button class="remove-btn" onclick="removeItem('${item.name}')">Remove</button>
+
+                    </div>
+                `;
+
+                cartItemsDiv.appendChild(itemDiv);
+            });
+
+            cartTotalDiv.textContent = `Total: ₹${total}`;
+        }
+
+        function increaseQty(name) {
+    const item = cart.find(i => i.name === name);
+
+            if (item) item.quantity += 1;
+            updateCart();
+        }
+
+        function decreaseQty(name) {
+    const item = cart.find(i => i.name === name);
+    if (item && item.quantity > 1) {
+        item.quantity -= 1;
+    } else {
+        cart = cart.filter(i => i.name !== name);
+    }
+    updateCart();
+}
+
+function removeItem(name) {
+    cart = cart.filter(i => i.name !== name);
+    updateCart();
+}
+
+
+        function updateCart() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+    renderCart();
+    // send to backend
+    fetch('/update-cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart })
+    })
+    .then(res => res.json())
+    .then(data => console.log('Cart updated on server:', data))
+    .catch(err => console.error('Failed to update cart:', err));
+}
+
+
+        renderCart();
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fresh Vegetables - QuickMart</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header {
+      padding: 20px 0;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    .back-btn {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 3rem;
+      font-weight: 800;
+      color: white;
+      margin: 40px 0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 30px;
+      margin: 60px 0;
+    }
+
+    .product-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      cursor: default;
+    }
+
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      margin-bottom: 20px;
+      border-radius: 15px;
+    }
+
+    .product-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+
+    .product-unit {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .add-to-cart {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .add-to-cart:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .floating-elements {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .floating-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-title {
+        font-size: 2rem;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+    }
+
+    .chatbot-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.chatbot-icon {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    padding: 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    border: none;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    
+}
+
+.chatbot-icon:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+}
+
+.chatbot-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(5px);
+    animation: fadeIn 0.3s ease;
+}
+
+.chatbot-fullscreen.active {
+    display: flex;
+}
+
+.chatbot-fullscreen iframe {
+    width: 90vw;
+    height: 90vh;
+    max-width: 1200px;
+    max-height: 800px;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    background: white;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+    .chatbot-fullscreen iframe {
+        width: 95vw;
+        height: 95vh;
+        border-radius: 10px;
+    }
+
+    .chatbot-container {
+        bottom: 15px;
+        right: 15px;
+    }
+
+    .chatbot-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+    }
+}
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: #667eea;
+    transform: translateY(-2px);
+}
+
+  </style>
+</head>
+<header class="header">
+    <div class="container">
+      <nav class="nav">
+        <a href="/index" class="nav-btn back-btn"></i> Home</a>
+        <h1 class="logo">🥛 Dairy</h1>
+        <a href="/cart" class="nav-btn back-btn">🛒 Cart</a>
+      </nav>
+    </div>
+  </header>
+  <body>
+  <div class="floating-elements">
+    <div class="floating-circle" style="width: 100px; height: 100px; top: 20%; left: 10%;"></div>
+    <div class="floating-circle" style="width: 60px; height: 60px; top: 60%; right: 20%; animation-delay: 2s;"></div>
+    <div class="floating-circle" style="width: 80px; height: 80px; bottom: 30%; left: 20%; animation-delay: 4s;"></div>
+  </div>
+  <div class="chatbot-container">
+    <button class="chatbot-icon" onclick="toggleChatbot()" title="Chat with us">
+        💬
+    </button>
+
+    <div class="chatbot-fullscreen" id="chatbotFullscreen" onclick="closeChatbotOnOverlay(event)">
+        <iframe src="chatbot.html" id="chatbotFrame"></iframe>
+    </div>
+</div>
+
+  <main>
+    <div class="container">
+      <h1 class="page-title">Fresh Diary Products</h1>
+
+
+<div class="products-grid">
+
+
+<!-- Milk Products -->
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40003160_7-milky-mist-khova-unsweetened.jpg?tr=w-154,q-80" alt="Khoya/Mawa" class="product-image">
+    <h3>Khoya/Mawa</h3>
+    <div class="product-price">₹200</div>
+    <div class="product-unit">500g</div>
+    <button class="add-to-cart" onclick="addToCart(182, 'Khoya/Mawa', 200, '500g')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40121096_5-milky-mist-cream-fresh.jpg?tr=w-154,q-80" alt="Fresh Cream" class="product-image">
+    <h3>Fresh Cream</h3>
+    <div class="product-price">₹80</div>
+    <div class="product-unit">200ml</div>
+    <button class="add-to-cart" onclick="addToCart(183, 'Fresh Cream', 80, '200ml')">Add to Cart</button>
+</div>
+
+<!-- Curd & Yogurt -->
+<div class="product-card">
+    <img src="https://cdn.zeptonow.com/production/tr:w-1280,ar-1000-1000,pr-true,f-auto,q-80/cms/product_variant/81144257-888a-4168-8756-d025deec32a8.jpg" alt="Buttermilk" class="product-image">
+    <h3>Buttermilk</h3>
+    <div class="product-price">₹30</div>
+    <div class="product-unit">500ml</div>
+    <button class="add-to-cart" onclick="addToCart(184, 'Buttermilk', 30, '500ml')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://cdn.zeptonow.com/production/tr:w-1280,ar-1200-1200,pr-true,f-auto,q-80/cms/product_variant/5dab0ada-4e1f-465a-a533-ec4bcf891aff.jpeg" alt="Lassi" class="product-image">
+    <h3>Lassi (Sweet/Salted)</h3>
+    <div class="product-price">₹40</div>
+    <div class="product-unit">500ml</div>
+    <button class="add-to-cart" onclick="addToCart(185, 'Lassi (Sweet/Salted)', 40, '500ml')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://cdn.zeptonow.com/production/tr:w-1280,ar-1500-1000,pr-true,f-auto,q-80/cms/product_variant/871043d4-f8f0-4629-8dea-7f3cf446f2b4.jpeg" alt="Malai" class="product-image">
+    <h3>Malai</h3>
+    <div class="product-price">₹50</div>
+    <div class="product-unit">100g</div>
+    <button class="add-to-cart" onclick="addToCart(186, 'Malai', 50, '100g')">Add to Cart</button>
+</div>
+
+<!-- Yogurt Varieties -->
+<div class="product-card">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-1280,ar-2400-2400,pr-true,f-auto,q-80/cms/product_variant/55e66a7c-3264-4161-94bc-6c0405c9a1d0/Akshayakalpa-Organic-Probiotic-Curd-Pouch.jpeg" alt="Fresh Curd" class="product-image">
+    <h3>Fresh Curd (Regular)</h3>
+    <div class="product-price">₹35</div>
+    <div class="product-unit">500g</div>
+    <button class="add-to-cart" onclick="addToCart(187, 'Fresh Curd (Regular)', 35, '500g')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40281942_3-milky-mist-curd-rich-in-probiotics-calcium-thick-creamy.jpg?tr=w-154,q-80" alt="Probiotic Curd" class="product-image">
+    <h3>Probiotic Curd</h3>
+    <div class="product-price">₹45</div>
+    <div class="product-unit">500g</div>
+    <button class="add-to-cart" onclick="addToCart(188, 'Probiotic Curd', 45, '500g')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40328233_1-epigamia-everyday-yogurt-mango.jpg?tr=w-154,q-80" alt="Flavored Yogurt" class="product-image">
+    <h3>Flavored Yogurt (Mango)</h3>
+    <div class="product-price">₹50</div>
+    <div class="product-unit">100g cup</div>
+    <button class="add-to-cart" onclick="addToCart(189, 'Flavored Yogurt (Mango)', 50, '100g cup')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40281258_2-milky-mist-greek-yogurt-natural-high-protein-no-added-sugar.jpg?tr=w-154,q-80" alt="Greek Yogurt" class="product-image">
+    <h3>Greek Yogurt</h3>
+    <div class="product-price">₹80</div>
+    <div class="product-unit">200g</div>
+    <button class="add-to-cart" onclick="addToCart(190, 'Greek Yogurt', 80, '200g')">Add to Cart</button>
+</div>
+
+<!-- Butter & Ghee -->
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/104864_8-amul-butter-pasteurised.jpg?tr=w-154,q-80" alt="Amul Butter" class="product-image">
+    <h3>Amul Butter</h3>
+    <div class="product-price">₹50</div>
+    <div class="product-unit">100g</div>
+    <button class="add-to-cart" onclick="addToCart(191, 'Amul Butter', 50, '100g')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/242672_3-nandini-cooking-butter-unsalted.jpg?tr=w-154,q-80" alt="Nandini Butter" class="product-image">
+    <h3>Nandini Butter</h3>
+    <div class="product-price">₹45</div>
+    <div class="product-unit">100g</div>
+    <button class="add-to-cart" onclick="addToCart(192, 'Nandini Butter', 45, '100g')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40050537_5-amul-amul-cow-ghee-1-l.jpg?tr=w-154,q-80" alt="Cow Ghee" class="product-image">
+    <h3>Cow Ghee</h3>
+    <div class="product-price">₹500</div>
+    <div class="product-unit">500ml</div>
+    <button class="add-to-cart" onclick="addToCart(193, 'Cow Ghee', 500, '500ml')">Add to Cart</button>
+</div>
+
+<!-- Milk Varieties -->
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40047739_7-heritage-full-cream-milk.jpg?tr=w-154,q-80" alt="Full Cream Milk" class="product-image">
+    <h3>Full Cream Milk</h3>
+    <div class="product-price">₹60</div>
+    <div class="product-unit">1L pouch</div>
+    <button class="add-to-cart" onclick="addToCart(194, 'Full Cream Milk', 60, '1L pouch')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://cdn.zeptonow.com/production/tr:w-1280,ar-1494-1494,pr-true,f-auto,q-80/cms/product_variant/6ed70056-8e61-49dd-8546-a4d639bab630.jpg" alt="Toned Milk" class="product-image">
+    <h3>Toned Milk</h3>
+    <div class="product-price">₹50</div>
+    <div class="product-unit">1L pouch</div>
+    <button class="add-to-cart" onclick="addToCart(195, 'Toned Milk', 50, '1L pouch')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/40163722_3-sids-farm-skim-milk.jpg?tr=w-154,q-80" alt="Skimmed Milk" class="product-image">
+    <h3>Skimmed Milk</h3>
+    <div class="product-price">₹45</div>
+    <div class="product-unit">1L pouch</div>
+    <button class="add-to-cart" onclick="addToCart(196, 'Skimmed Milk', 45, '1L pouch')">Add to Cart</button>
+</div>
+
+<div class="product-card">
+    <img src="https://www.bbassets.com/media/uploads/p/m/30007714_12-cavins-milkshake-chocolate.jpg?tr=w-154,q-80" alt="Flavored Milk" class="product-image">
+    <h3>Flavored Milk </h3>
+    <div class="product-price">₹30</div>
+    <div class="product-unit">200ml tetra</div>
+    <button class="add-to-cart" onclick="addToCart(197, 'Flavored Milk (Chocolate)', 30, '200ml tetra')">Add to Cart</button>
+</div>
+<div class="product-card">
+    <img src="https://cdn.zeptonow.com/production/tr:w-1280,ar-2400-2400,pr-true,f-auto,q-80/cms/product_variant/681d5b1c-6e3d-4267-8c27-ee7cbf595b7a.jpg" alt="Flavored Milk (Strawberry)" class="product-image">
+    <h3>Panner</h3>
+    <div class="product-price">₹85</div>
+    <div class="product-unit">100gm</div>
+    <button class="add-to-cart" onclick="addToCart(198, 'Panner', 85, '100gm')">Add to Cart</button>
+</div>
+        <div class="product-card">
+            <img src="https://img.freepik.com/free-photo/raw-chicken-eggs-egg-box-white-surface_114579-53521.jpg?uid=R195442384&ga=GA1.1.59008380.1750588531&semt=ais_hybrid&w=740" alt="Eggplant" class="product-image">
+            <h3>Eggs</h3>
+            <div class="product-price">₹72</div>
+            <div class="product-unit">per dozen</div>
+            <button class="add-to-cart" onclick="addToCart(25, 'Eggplant', 35, 'kg')">Add to Cart</button>
+        </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function addToCart(id, name, price, unit) {
+      const existingItem = cart.find(item => item.id === id);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ id, name, price, unit, quantity: 1 });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+
+      const notification = document.createElement('div');
+      notification.textContent = {$name};
+      notification.style.position = 'fixed';
+      notification.style.bottom = '20px';
+      notification.style.right = '20px';
+      notification.style.backgroundColor = '#10b981';
+      notification.style.color = 'white';
+      notification.style.padding = '15px 25px';
+      notification.style.borderRadius = '10px';
+      notification.style.zIndex = '1000';
+      notification.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+      document.body.appendChild(notification);
+
+      setTimeout(() => notification.remove(), 2000);
+    }
+    let isChatbotOpen = false;
+        let chatbotFrame = null;
+
+        function toggleChatbot() {
+            const chatbotFullscreen = document.getElementById('chatbotFullscreen');
+
+            if (!isChatbotOpen) {
+                chatbotFullscreen.classList.add('active');
+                isChatbotOpen = true;
+
+                // Add back button if not present
+                if (!document.getElementById('chatbotBackBtn')) {
+                    const backBtn = document.createElement('button');
+                    backBtn.id = 'chatbotBackBtn';
+                    backBtn.textContent = '← Back';
+                    backBtn.onclick = closeChatbot;
+
+                    Object.assign(backBtn.style, {
+                        position: 'absolute',
+                        top: '20px',
+                        left: '20px',
+                        zIndex: '1001',
+                        backgroundColor: '#b85c38',
+                        color: 'white',
+                        border: 'none',
+                        padding: '10px 18px',
+                        fontSize: '16px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    });
+
+                    chatbotFullscreen.appendChild(backBtn);
+                }
+
+            } else {
+                closeChatbot();
+            }
+        }
+
+        function closeChatbot() {
+            const chatbotFullscreen = document.getElementById('chatbotFullscreen');
+            chatbotFullscreen.classList.remove('active');
+            isChatbotOpen = false;
+
+            const backBtn = document.getElementById('chatbotBackBtn');
+            if (backBtn) {
+                backBtn.remove();
+            }
+        }
+
+        function closeChatbotOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                closeChatbot();
+            }
+        }
+  </script>
+</body>
+</html>
